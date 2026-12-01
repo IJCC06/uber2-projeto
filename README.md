@@ -162,6 +162,14 @@ Os scripts de banco estão na pasta sql/:
 - gerar_dados_ficticios.py — insere dados de teste usando Faker;
 - query.sql — consultas SQL.
 
+Para popular um banco de desenvolvimento com dados fictícios, configure `DATABASE_URL` (por exemplo, a URL de conexão do Neon) ou as variáveis `DB_HOST`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` no `.env`, e execute na raiz do repositório:
+
+```powershell
+python -m sql.gerar_dados_ficticios
+```
+
+O gerador adiciona 1 administrador, 20 usuários, 12 motoristas, 12 veículos e 60 corridas com histórico; corridas finalizadas também recebem pagamentos e a maioria recebe avaliações. A senha de todas as contas geradas é `Teste123!`; o e-mail aleatório do administrador é impresso ao final. O script não apaga registros, mas cada execução adiciona outro conjunto de dados. Use somente em banco de desenvolvimento ou de demonstração, nunca em produção.
+
 Para um banco que já existe, execute `sql/adicionar-distancia-corridas.sql` uma vez antes de usar a finalização de corridas. O script `insert-date.sql` é legado: revise-o antes de executar, pois contém comandos que limpam tabelas e reiniciam identificadores.
 
 ## Como preparar o ambiente

@@ -67,22 +67,30 @@ def registrar_historico(cursor, corrida_id, status, data_hora):
         )
 
 
-def main():
+def criar_conexao():
+    database_url = os.getenv("DATABASE_URL")
+    if database_url:
+        return psycopg2.connect(database_url)
+
     nomes_variaveis = ("DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD")
     configuracao = {nome: os.getenv(nome) for nome in nomes_variaveis}
     ausentes = [nome for nome, valor in configuracao.items() if not valor]
     if ausentes:
         raise RuntimeError(
-            "Configure no .env as variaveis: " + ", ".join(ausentes)
+            "Configure DATABASE_URL ou as variaveis: " + ", ".join(ausentes)
         )
 
-    senha_hash = generate_password_hash(SENHA_TESTE)
-    with closing(psycopg2.connect(
+    return psycopg2.connect(
         host=configuracao["DB_HOST"],
         dbname=configuracao["DB_NAME"],
         user=configuracao["DB_USER"],
         password=configuracao["DB_PASSWORD"],
-    )) as conexao, conexao:
+    )
+
+
+def main():
+    senha_hash = generate_password_hash(SENHA_TESTE)
+    with closing(criar_conexao()) as conexao, conexao:
         with conexao.cursor() as cursor:
             cursor.execute("SELECT email FROM usuarios")
             emails_existentes = {linha[0] for linha in cursor.fetchall()}
